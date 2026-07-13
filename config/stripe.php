@@ -144,4 +144,195 @@ return [
         'OMR',
         'TND'
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment Method Policies
+    |--------------------------------------------------------------------------
+    |
+    | Optional policy layer for PaymentHelper::getPaymentMethodsByCountry().
+    | Leave everything empty to preserve backward compatibility with older
+    | integrations. When you provide these values in the host project, the
+    | helper can additionally filter methods by customer type, MCC / branch,
+    | project type, or explicit allow / deny lists.
+    |
+    | Supported runtime context keys:
+    | - customer_type: private | company
+    | - mcc: merchant category code, e.g. 4722
+    | - project_type / business_type: e.g. travel, hotel, saas
+    | - allowed_methods: ['card', 'paypal']
+    | - forbidden_methods: ['klarna']
+    |
+    */
+    'payment_method_policies' => [
+        /*
+        |--------------------------------------------------------------------------
+        | Optional project / business type allow-lists
+        |--------------------------------------------------------------------------
+        |
+        | Example:
+        | 'allowed_methods_by_project_type' => [
+        |     'travel' => ['card', 'paypal', 'blik'],
+        |     'saas' => ['card', 'paypal', 'sepa_debit'],
+        | ],
+        |
+        */
+        'allowed_methods_by_project_type' => [],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Optional business type allow-lists
+        |--------------------------------------------------------------------------
+        |
+        | Alias for projects that prefer `business_type` terminology instead of
+        | `project_type`. Both can coexist and are merged together.
+        |
+        */
+        'allowed_methods_by_business_type' => [],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Optional project / business type deny-lists
+        |--------------------------------------------------------------------------
+        */
+        'forbidden_methods_by_project_type' => [],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Optional business type deny-lists
+        |--------------------------------------------------------------------------
+        |
+        | Alias for projects that prefer `business_type` terminology instead of
+        | `project_type`. Both can coexist and are merged together.
+        |
+        */
+        'forbidden_methods_by_business_type' => [],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Customer-type restrictions
+        |--------------------------------------------------------------------------
+        |
+        | Klarna doesn't support B2B flows, so it is excluded for `company`
+        | by default when the host application explicitly passes
+        | `customer_type => company`.
+        |
+        */
+        'forbidden_methods_by_customer_type' => [
+            'company' => ['klarna'],
+        ],
+
+        /*
+        |--------------------------------------------------------------------------
+        | MCC-based method restrictions
+        |--------------------------------------------------------------------------
+        |
+        | Keys are payment method names.
+        | Values are MCC entries or inclusive ranges, e.g. `3000-3350`.
+        |
+        | Default map currently focuses on documented P24 restrictions because
+        | this method has especially strict category rules relevant for travel
+        | and tourism projects.
+        |
+        */
+        'forbidden_mcc_by_method' => [
+            'p24' => [
+                '3000-3350',
+                '3501-3999',
+                '4011',
+                '4111',
+                '4112',
+                '4121',
+                '4131',
+                '4411',
+                '4457',
+                '4511',
+                '4722',
+                '4723',
+                '4789',
+                '4829',
+                '5262',
+                '5521',
+                '5723',
+                '5813',
+                '5912',
+                '5921',
+                '5932',
+                '5960',
+                '5962',
+                '5963',
+                '5965',
+                '5966',
+                '5967',
+                '5968',
+                '5969',
+                '5993',
+                '6010',
+                '6012',
+                '6050',
+                '6051',
+                '6211',
+                '6300',
+                '6513',
+                '6532',
+                '6533',
+                '6536',
+                '6537',
+                '6538',
+                '6540',
+                '7011',
+                '7012',
+                '7033',
+                '7273',
+                '7311',
+                '7322',
+                '7512',
+                '7513',
+                '7519',
+                '7800',
+                '7801',
+                '7802',
+                '7841',
+                '7995',
+                '7996',
+                '8011',
+                '8021',
+                '8031',
+                '8041',
+                '8042',
+                '8049',
+                '8062',
+                '8071',
+                '8111',
+                '8220',
+                '8241',
+                '8244',
+                '8249',
+                '8398',
+                '8651',
+                '8661',
+                '9311',
+                '9399',
+                '9406',
+            ],
+        ],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Optional forbidden methods by MCC / branch
+        |--------------------------------------------------------------------------
+        |
+        | Alternative view of the same policy layer, keyed by MCC instead of
+        | payment method. Useful when a host project prefers to reason from
+        | the business category side.
+        |
+        | Example:
+        | 'forbidden_methods_by_mcc' => [
+        |     '4722' => ['p24'],
+        |     '7011-7012' => ['p24'],
+        | ],
+        |
+        */
+        'forbidden_methods_by_mcc' => [],
+    ],
 ];
