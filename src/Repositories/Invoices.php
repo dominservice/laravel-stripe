@@ -2,17 +2,18 @@
 
 namespace Dominservice\LaraStripe\Repositories;
 
+use Dominservice\LaraStripe\Exception\NoParametersException;
 use Dominservice\LaraStripe\Exception\ParameterBadValueException;
 use Dominservice\LaraStripe\Helpers\ValidateHelper;
 use Dominservice\LaraStripe\Models\StripeInvoice as StripeInvoiceModel;
+use Stripe\Collection;
 use Stripe\Exception\ApiErrorException;
+use Stripe\Invoice;
+use Stripe\SearchResult;
 use Stripe\Service\InvoiceService;
 
 class Invoices extends Repositories
 {
-    /**
-     * @var array
-     */
     protected array $allowedParameters = [
 
     ];
@@ -22,17 +23,16 @@ class Invoices extends Repositories
     protected $modelObjectKey = 'stripe_invoice_id';
 
     public function __construct(
-        protected null|InvoiceService $invoices,
-        protected readonly null|string $stripeAccount = null
-    )
-    {}
+        protected ?InvoiceService $invoices,
+        protected readonly ?string $stripeAccount = null
+    ) {}
 
     /**
-     * @param $params
-     * @return \Stripe\Collection
+     * @param  $params
+     *
      * @throws ApiErrorException
      */
-    public function all(): \Stripe\Collection
+    public function all(): Collection
     {
         $data = $this->invoices->all($this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -41,11 +41,9 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $params
-     * @return \Stripe\SearchResult
      * @throws ApiErrorException
      */
-    public function search($params = []): \Stripe\SearchResult
+    public function search($params = []): SearchResult
     {
         $data = $this->invoices->search($this->getParams($params), $this->getOpts());
         $this->clearObjectParams();
@@ -54,11 +52,11 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $subscriptionId
-     * @return \Stripe\Invoice
+     * @param  $subscriptionId
+     *
      * @throws ApiErrorException
      */
-    public function retrieve($invoiceId): \Stripe\Invoice
+    public function retrieve($invoiceId): Invoice
     {
         $this->object = $this->invoices->retrieve($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -67,11 +65,11 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $subscriptionId
-     * @return \Stripe\Collection
+     * @param  $subscriptionId
+     *
      * @throws ApiErrorException
      */
-    public function allLines($invoiceId): \Stripe\Collection
+    public function allLines($invoiceId): Collection
     {
         $data = $this->invoices->allLines($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -80,52 +78,48 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $customerId
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
-     * @throws \Dominservice\LaraStripe\Exception\NoParametersException
+     * @throws NoParametersException
      */
-    public function create($customerId): \Stripe\Invoice
+    public function create($customerId): Invoice
     {
-//        $prices = [];
-//
-//        if (empty($this->params['customer'])) {
-//            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'customer' parameter is required, you must provide this parameter to properly create the subscription.");
-//        }
-//
-//        if (empty($this->params['items'])) {
-//            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'items' parameter is required, you must provide this parameter to properly create the subscription.");
-//        } else {
-//            foreach ($this->params['items'] as $item) {
-//                if (empty($item['price'])) {
-//                    throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'items.[].price' parameter is required");
-//                } else {
-//                    $prices[] = $item['price'];
-//                }
-//            }
-//        }
-//
-//        if (isset($this->params['payment_behavior'])
-//            && (!isset($this->params['collection_method'])
-//                || (isset($this->params['collection_method']) && $this->params['collection_method'] !== 'charge_automatically'))
-//        ) {
-//            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'payment_behavior' parameter is only applies to subscriptions with collection_method=charge_automatically. Check the documentation: https://docs.stripe.com/api/subscriptions/create#create_subscription-payment_behavior");
-//        }
-//
-//        $this->getCustomerIdByUser($customerId);
-//        $this->object = $this->invoices->create($this->getParams(), $this->getOpts());
-//        $this->createSubscriptionModel($customerId, $this->object, $prices);
-//        $this->clearObjectParams();
-//
-//        return $this->object;
+        //        $prices = [];
+        //
+        //        if (empty($this->params['customer'])) {
+        //            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'customer' parameter is required, you must provide this parameter to properly create the subscription.");
+        //        }
+        //
+        //        if (empty($this->params['items'])) {
+        //            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'items' parameter is required, you must provide this parameter to properly create the subscription.");
+        //        } else {
+        //            foreach ($this->params['items'] as $item) {
+        //                if (empty($item['price'])) {
+        //                    throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'items.[].price' parameter is required");
+        //                } else {
+        //                    $prices[] = $item['price'];
+        //                }
+        //            }
+        //        }
+        //
+        //        if (isset($this->params['payment_behavior'])
+        //            && (!isset($this->params['collection_method'])
+        //                || (isset($this->params['collection_method']) && $this->params['collection_method'] !== 'charge_automatically'))
+        //        ) {
+        //            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'payment_behavior' parameter is only applies to subscriptions with collection_method=charge_automatically. Check the documentation: https://docs.stripe.com/api/subscriptions/create#create_subscription-payment_behavior");
+        //        }
+        //
+        //        $this->getCustomerIdByUser($customerId);
+        //        $this->object = $this->invoices->create($this->getParams(), $this->getOpts());
+        //        $this->createSubscriptionModel($customerId, $this->object, $prices);
+        //        $this->clearObjectParams();
+        //
+        //        return $this->object;
     }
 
     /**
-     * @param $invoiceId
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
      */
-    public function update($invoiceId): \Stripe\Invoice
+    public function update($invoiceId): Invoice
     {
         $this->object = $this->invoices->update($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -134,11 +128,9 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $invoiceId
-     * @return \Stripe\Invoice|null
      * @throws ApiErrorException
      */
-    public function delete($invoiceId): \Stripe\Invoice|null
+    public function delete($invoiceId): ?Invoice
     {
         $this->object = $this->invoices->delete($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -147,11 +139,9 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $invoiceId
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
      */
-    public function finalizeInvoice($invoiceId): \Stripe\Invoice
+    public function finalizeInvoice($invoiceId): Invoice
     {
         $this->object = $this->invoices->finalizeInvoice($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -160,11 +150,9 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $invoiceId
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
      */
-    public function markUncollectible($invoiceId): \Stripe\Invoice
+    public function markUncollectible($invoiceId): Invoice
     {
         $this->object = $this->invoices->markUncollectible($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -173,11 +161,9 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $invoiceId
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
      */
-    public function pay($invoiceId): \Stripe\Invoice
+    public function pay($invoiceId): Invoice
     {
         $this->object = $this->invoices->pay($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -186,11 +172,9 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $invoiceId
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
      */
-    public function sendInvoice($invoiceId): \Stripe\Invoice
+    public function sendInvoice($invoiceId): Invoice
     {
         $this->object = $this->invoices->sendInvoice($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -199,35 +183,51 @@ class Invoices extends Repositories
     }
 
     /**
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
      */
-    public function upcoming(): \Stripe\Invoice
+    public function preview(): Invoice
     {
-        $this->object = $this->invoices->upcoming($this->getParams(), $this->getOpts());
+        $this->object = $this->invoices->createPreview($this->getParams(), $this->getOpts());
         $this->clearObjectParams();
 
         return $this->object;
     }
 
     /**
-     * @return \Stripe\Collection
+     * @deprecated Use preview() with Stripe PHP SDK 21.
+     *
      * @throws ApiErrorException
      */
-    public function upcomingLines(): \Stripe\Collection
+    public function upcoming(): Invoice
     {
-        $this->object = $this->invoices->upcomingLines($this->getParams(), $this->getOpts());
-        $this->clearObjectParams();
-
-        return $this->object;
+        return $this->preview();
     }
 
     /**
-     * @param $invoiceId
-     * @return \Stripe\Invoice
      * @throws ApiErrorException
      */
-    public function voidInvoice($invoiceId): \Stripe\Invoice
+    public function previewLines(): Collection
+    {
+        $preview = $this->invoices->createPreview($this->getParams(), $this->getOpts());
+        $this->clearObjectParams();
+
+        return $preview->lines;
+    }
+
+    /**
+     * @deprecated Use previewLines() with Stripe PHP SDK 21.
+     *
+     * @throws ApiErrorException
+     */
+    public function upcomingLines(): Collection
+    {
+        return $this->previewLines();
+    }
+
+    /**
+     * @throws ApiErrorException
+     */
+    public function voidInvoice($invoiceId): Invoice
     {
         $this->object = $this->invoices->voidInvoice($invoiceId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
@@ -236,10 +236,6 @@ class Invoices extends Repositories
     }
 
     /**
-     * @param $param
-     * @param $key
-     * @param $val
-     * @return void
      * @throws ParameterBadValueException
      */
     protected function validateParam($param, $key, $val = null): void
@@ -250,24 +246,23 @@ class Invoices extends Repositories
         } else {
             $val = $key;
 
-            if ($param === 'customer' && !is_string($val)) {
+            if ($param === 'customer' && ! is_string($val)) {
                 throw new ParameterBadValueException("The 'customer' parameter has an invalid value. You must provide a customer ID previously created in Stripe.");
             } elseif ($param === 'currency') {
                 ValidateHelper::currency($val);
             } elseif ($param === 'metadata') {
                 ValidateHelper::metadata($val);
-            } elseif ($param === 'application_fee_amount' && !isset($this->stripeAccount)) {
+            } elseif ($param === 'application_fee_amount' && ! isset($this->stripeAccount)) {
                 throw new ParameterBadValueException("The 'application_fee_amount' parameter is used exclusively for Stripe Connect");
-            } elseif ($param === 'issuer' && !isset($this->stripeAccount)) {
+            } elseif ($param === 'issuer' && ! isset($this->stripeAccount)) {
                 throw new ParameterBadValueException("The 'issuer' parameter is used exclusively for Stripe Connect");
-            } elseif ($param === 'on_behalf_of' && !isset($this->stripeAccount)) {
+            } elseif ($param === 'on_behalf_of' && ! isset($this->stripeAccount)) {
                 throw new ParameterBadValueException("The 'on_behalf_of' parameter is used exclusively for Stripe Connect");
-            } elseif ($param === 'transfer_data' && !isset($this->stripeAccount)) {
+            } elseif ($param === 'transfer_data' && ! isset($this->stripeAccount)) {
                 throw new ParameterBadValueException("The 'transfer_data' parameter is used exclusively for Stripe Connect");
             }
 
             $this->setParam($param, $val);
         }
     }
-
 }

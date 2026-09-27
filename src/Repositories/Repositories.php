@@ -5,7 +5,6 @@ namespace Dominservice\LaraStripe\Repositories;
 use Dominservice\LaraStripe\Models\StripeCustomer as StripeCustomerModel;
 use Illuminate\Support\Str;
 
-
 class Repositories
 {
     protected array $allowedParameters = [];
@@ -34,7 +33,7 @@ class Repositories
 
     protected function getParams($params = []): array
     {
-        if (!empty($this->expand)) {
+        if (! empty($this->expand)) {
             $params['expand'] = array_unique($this->expand);
         }
 
@@ -46,14 +45,13 @@ class Repositories
         $opts = [];
 
         if (isset($this->stripeAccount) && is_string($this->stripeAccount)) {
-            $opts[] = $this->stripeAccount;
+            $opts['stripe_account'] = $this->stripeAccount;
         }
 
         return $opts;
     }
 
     /**
-     * @param string|array $expand
      * @return $this
      */
     public function setExpand(string|array $expand): static
@@ -68,15 +66,13 @@ class Repositories
     }
 
     /**
-     * @param string|array $param
-     * @param $value
      * @return $this
      */
     public function setParam(string|array $param, $value = null): static
     {
         if (is_array($param)) {
             $this->params = array_merge($this->params, $param);
-        } elseif (is_array($value) && !empty($this->params[$param])) {
+        } elseif (is_array($value) && ! empty($this->params[$param])) {
             $this->params[$param] = array_merge($this->params[$param], $value);
         } else {
             $this->params[$param] = $value;
@@ -86,8 +82,6 @@ class Repositories
     }
 
     /**
-     * @param string|array $param
-     * @param $value
      * @return $this
      */
     public function setExtendObjectsParam(string $extendObject, string|array $param, $value = null): static
@@ -98,7 +92,7 @@ class Repositories
 
         if (is_array($param)) {
             $this->extendObjectsParam[$extendObject] = array_merge($this->extendObjectsParam[$extendObject], $param);
-        } elseif (is_array($value) && !empty($this->extendObjectsParam[$extendObject][$param])) {
+        } elseif (is_array($value) && ! empty($this->extendObjectsParam[$extendObject][$param])) {
             $this->extendObjectsParam[$extendObject][$param] = array_merge($this->extendObjectsParam[$extendObject][$param], $value);
         } else {
             $this->extendObjectsParam[$extendObject][$param] = $value;
@@ -129,7 +123,7 @@ class Repositories
                 ? preg_replace('#^(extend_[a-zA-Z]+)(_)(.*)#', '$3', $param)
                 : false;
 
-            if (!in_array($param, $this->allowedParameters) && !isset($this->extendObjects[$extendObject])) {
+            if (! in_array($param, $this->allowedParameters) && ! isset($this->extendObjects[$extendObject])) {
                 throw new \RuntimeException("The {$m}() method does not exist inside this repository");
             } else {
                 $value = $a[0];
@@ -148,16 +142,14 @@ class Repositories
     }
 
     /**
-     * @param $user
-     * @param $emptyModel
      * @return null|StripeCustomerModel
      */
     protected function getCustomerModel($user, $emptyModel = false)
     {
         $item = StripeCustomerModel::where('user_id', $user->{$user->getKeyName()})->first();
 
-        if (!$item && $emptyModel) {
-            $item = new StripeCustomerModel();
+        if (! $item && $emptyModel) {
+            $item = new StripeCustomerModel;
             $item->user_id = $user->{$user->getKeyName()};
             $item->save();
         }
@@ -166,7 +158,6 @@ class Repositories
     }
 
     /**
-     * @param $user
      * @return void
      */
     protected function getCustomerIdByUser(&$user)
@@ -190,7 +181,7 @@ class Repositories
 
     public function getModel($force = false)
     {
-        if (!$this->model && (!$this->modelChecked || $force) && $this->objectId && $this->modelClass) {
+        if (! $this->model && (! $this->modelChecked || $force) && $this->objectId && $this->modelClass) {
             $this->model = $this->modelClass::where($this->modelObjectKey, $this->objectId)->first();
         }
 
@@ -199,7 +190,7 @@ class Repositories
 
     public function getStripeObject()
     {
-        if (!$this->object && method_exists($this, 'retrieve') && $this->objectId) {
+        if (! $this->object && method_exists($this, 'retrieve') && $this->objectId) {
             $this->retrieve($this->objectId);
         }
 

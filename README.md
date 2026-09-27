@@ -14,7 +14,7 @@ Stripe integration package for Laravel projects that need a practical repository
 - webhook verification
 - country-aware payment method selection
 
-Laravel 10-13 on PHP 8.1+.
+Laravel 13.32+ on PHP 8.3+ with Stripe PHP SDK 21.
 
 ## Features
 
@@ -29,12 +29,14 @@ Laravel 10-13 on PHP 8.1+.
 
 ## Compatibility
 
-Current compatibility targets:
+Current `2.x` compatibility target: Laravel 13.32+ on PHP 8.3+. Laravel 10–12 and Stripe PHP SDK 13 remain available through the previous `1.x` release line.
 
-- Laravel 10 on PHP 8.1+
-- Laravel 11 on PHP 8.2+
-- Laravel 12 on PHP 8.2+
-- Laravel 13 on PHP 8.3+
+Stripe PHP SDK 21 pins a newer Stripe API version. Test checkout, subscriptions, invoice previews and webhooks in Stripe test mode before deploying this major upgrade.
+
+SDK 21 replaced the upcoming-invoice endpoints with invoice previews. Use
+`$stripe->invoices()->preview()` and `previewLines()`. The old `upcoming()`
+and `upcomingLines()` package methods remain as deprecated aliases so existing
+DominPress code can be migrated without a flag day.
 
 ## Installation
 
