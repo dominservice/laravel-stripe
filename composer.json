@@ -1,16 +1,21 @@
 {
   "name": "dominservice/laravel-stripe",
-  "description": "Laravel integration for Stripe.",
+  "description": "Stripe payments for Laravel with Checkout Sessions, refunds, webhook verification and Stripe Connect onboarding.",
   "type": "library",
-  "keywords": ["laravel", "stripe"],
+  "keywords": ["laravel", "stripe", "stripe-checkout", "stripe-connect", "webhooks"],
   "homepage": "https://github.com/dominservice/laravel-stripe",
   "license": "MIT",
   "authors": [
     {
-      "name": "DSO-IT Mateusz Domin",
-      "email": "biuro@dso.biz.pl"
+      "name": "Mateusz Domin",
+      "email": "biuro@dominsoftware.it",
+      "homepage": "https://dominsoftware.it/"
     }
   ],
+  "support": {
+    "source": "https://github.com/dominservice/laravel-stripe",
+    "issues": "https://github.com/dominservice/laravel-stripe/issues"
+  },
   "minimum-stability": "stable",
   "prefer-stable": true,
   "require": {

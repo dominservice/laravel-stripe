@@ -1,22 +1,17 @@
 # Laravel Stripe
 
+<img src="docs/dominpress-logo.webp" alt="Laravel Stripe logo showing payment cards with a chip and motion lines" width="128" height="128">
+
+Laravel Stripe integrates Checkout Sessions, refunds, webhook signature verification and Stripe Connect onboarding into Laravel applications.
+
+Developed by Mateusz Domin at [Domin Software](https://dominsoftware.it/). The current release line is used in the [DominPress](https://dominsoftware.it/dominpress) stack.
+
 [![Packagist](https://img.shields.io/packagist/v/dominservice/laravel-stripe.svg)](https://packagist.org/packages/dominservice/laravel-stripe)
 [![Latest Version](https://img.shields.io/github/release/dominservice/laravel-stripe.svg?style=flat-square)](https://github.com/dominservice/laravel-stripe/releases)
 [![Total Downloads](https://img.shields.io/packagist/dt/dominservice/laravel-stripe.svg?style=flat-square)](https://packagist.org/packages/dominservice/laravel-stripe)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
 
-Stripe integration package for Laravel projects that need a practical repository-based API for:
-- Checkout Sessions
-- Customers
-- Products and Prices
-- Refunds
-- Stripe Connect onboarding
-- webhook verification
-- country-aware payment method selection
-
-Laravel 13.32+ on PHP 8.3+ with Stripe PHP SDK 21.
-
-## Features
+## Key Features
 
 - repository-style Stripe API wrapper,
 - Checkout Session creation with support for Stripe-hosted checkout parameters,
@@ -27,7 +22,7 @@ Laravel 13.32+ on PHP 8.3+ with Stripe PHP SDK 21.
 - payment method selection helper based on customer country and presentment currency,
 - optional policy filters for customer type, MCC / branch, project type and explicit allow / deny lists.
 
-## Compatibility
+## Requirements
 
 Current `2.x` compatibility target: Laravel 13.32+ on PHP 8.3+. Laravel 10–12 and Stripe PHP SDK 13 remain available through the previous `1.x` release line.
 
@@ -44,11 +39,11 @@ DominPress code can be migrated without a flag day.
 composer require dominservice/laravel-stripe
 ```
 
-Add your Stripe credentials in `.env`:
+For local testing, add your Stripe test credentials and the signing secret for your test endpoint to `.env`.
 
 ```env
-STRIPE_KEY=pk_live_xxx
-STRIPE_SECRET=sk_live_xxx
+STRIPE_KEY=pk_test_your_publishable_key
+STRIPE_SECRET=sk_test_your_secret_key
 STRIPE_WEBHOOK_CHECKOUT=whsec_xxx
 ```
 
@@ -69,6 +64,26 @@ Run migrations:
 ```shell
 php artisan migrate
 ```
+
+## Quick Start
+
+Create a Price in Stripe test mode and copy its ID. Replace the example URLs with routes in your application.
+
+```php
+use Dominservice\LaraStripe\Client as StripeClient;
+
+$stripe = new StripeClient();
+$session = $stripe->checkoutSessions()
+    ->setMode('payment')
+    ->setSuccessUrl(url('/checkout/success') . '?session_id={CHECKOUT_SESSION_ID}')
+    ->setCancelUrl(url('/checkout/cancel'))
+    ->setLineItems([['price' => 'price_your_test_price_id', 'quantity' => 1]])
+    ->create();
+
+return redirect()->away($session->url);
+```
+
+The URL opens Stripe's hosted test checkout. Use the verified [webhook](#webhooks) to confirm payment status in your application.
 
 ## Configuration
 
@@ -203,6 +218,8 @@ The package allows passing Stripe Checkout parameters such as:
 These are handled in the Checkout Session repository and forwarded to Stripe if valid.
 
 ## Currency Helpers
+
+Currency normalization uses [Data Locale Parser](https://github.com/dominservice/data_locale_parser).
 
 ### Normalize currency code
 
@@ -453,14 +470,12 @@ This is especially relevant when a single codebase serves:
 
 ## Support
 
-### Support this project (Ko-fi)
+Report package issues on [GitHub](https://github.com/dominservice/laravel-stripe/issues).
 
-If this package saves you time, consider buying me a coffee:
+If this package helps you, you can buy me a coffee to support its maintenance.
 
-https://ko-fi.com/dominservice
-
-Thank you.
+[![Buy me a coffee on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/dominservice)
 
 ## License
 
-MIT
+[MIT](LICENSE)
