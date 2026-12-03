@@ -8,7 +8,7 @@ class PaymentHelper
 {
     /**
      * Country-specific methods that are currently supported by Stripe Checkout
-     * and make sense to expose as explicit manual payment_method_types.
+     * and make sense to expose as explicit allowed_payment_method_types.
      *
      * The map is intentionally conservative:
      * - removed deprecated methods such as giropay / sofort

@@ -24,14 +24,17 @@ Developed by Mateusz Domin at [Domin Software](https://dominsoftware.it/). The c
 
 ## Requirements
 
-Current `2.x` compatibility target: Laravel 13.32+ on PHP 8.3+. Laravel 10–12 and Stripe PHP SDK 13 remain available through the previous `1.x` release line.
+Current `3.x` compatibility target: Laravel 13.32+ on PHP 8.3+ and Stripe PHP SDK 23.1+. The previous `2.x` release line uses Stripe PHP SDK 21; Laravel 10–12 and Stripe PHP SDK 13 remain available through the previous `1.x` release line.
 
-Stripe PHP SDK 21 pins a newer Stripe API version. Test checkout, subscriptions, invoice previews and webhooks in Stripe test mode before deploying this major upgrade.
+Stripe PHP SDK 23.1 pins the API version `2026-11-18.endive`. Before deployment, test checkout, subscriptions, invoice previews, Connect account scoping and webhook delivery in Stripe test mode. The Endive API filters allowed payment methods to those compatible with the checkout configuration; confirm the resulting methods for each supported currency and customer flow.
 
-SDK 21 replaced the upcoming-invoice endpoints with invoice previews. Use
+Since SDK 21, the upcoming-invoice endpoints have been replaced with invoice previews. Use
 `$stripe->invoices()->preview()` and `previewLines()`. The old `upcoming()`
 and `upcomingLines()` package methods remain as deprecated aliases so existing
 DominPress code can be migrated without a flag day.
+
+Subscription updates and resumes accept the Endive billing cycle anchor object (e.g. `['type' => 'now']`); existing `now` and `unchanged` inputs are mapped automatically. Invoice previews also map an existing timestamp or date object to the Endive timestamp form. Subscription creation is not changed. Webhook verification uses `stripe.webhooks.signature_tolerance` as configured; signature checks remain mandatory.
+
 
 ## Installation
 
@@ -208,7 +211,7 @@ The package allows passing Stripe Checkout parameters such as:
 - `payment_method_collection`
 - `payment_method_configuration`
 - `payment_method_options`
-- `payment_method_types`
+- `allowed_payment_method_types` (the previous `payment_method_types` package input is accepted as a compatibility alias; conflicting values are rejected)
 - `phone_number_collection`
 - `shipping_address_collection`
 - `success_url`
@@ -242,7 +245,7 @@ The helper:
 
 ## Payment Methods by Country
 
-The package contains a helper that can build manual `payment_method_types` for Stripe Checkout.
+The package contains a helper that can build `allowed_payment_method_types` for Stripe Checkout. The API returns the compatible subset.
 
 ```php
 use Dominservice\LaraStripe\Helpers\PaymentHelper;
@@ -460,7 +463,7 @@ For Checkout-based implementations:
 2. determine presentment currency before session creation,
 3. pass `customer_type` if the checkout distinguishes private vs company,
 4. pass `mcc` or `project_type` if the business has method restrictions,
-5. build `payment_method_types` through `PaymentHelper::getPaymentMethodsByCountry(...)`.
+5. build `allowed_payment_method_types` through `PaymentHelper::getPaymentMethodsByCountry(...)`.
 
 This is especially relevant when a single codebase serves:
 

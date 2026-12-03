@@ -33,7 +33,7 @@ class WebhookVerifier
             $request->getContent(),
             $header,
             $secret,
-            config('webhooks.signature_tolerance', Webhook::DEFAULT_TOLERANCE)
+            config('stripe.webhooks.signature_tolerance', Webhook::DEFAULT_TOLERANCE)
         );
     }
 }

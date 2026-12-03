@@ -150,7 +150,7 @@ class Subscriptions extends Repositories
      */
     public function update($subscriptionId): \Stripe\Subscription
     {
-        $this->object = $this->subscriptions->update($subscriptionId, $this->getParams(), $this->getOpts());
+        $this->object = $this->subscriptions->update($subscriptionId, $this->getAnchorParams(), $this->getOpts());
         $this->clearObjectParams();
 
         return $this->object;
@@ -163,10 +163,20 @@ class Subscriptions extends Repositories
      */
     public function resume($subscriptionId): \Stripe\Subscription
     {
-        $this->object = $this->subscriptions->resume($subscriptionId, $this->getParams(), $this->getOpts());
+        $this->object = $this->subscriptions->resume($subscriptionId, $this->getAnchorParams(), $this->getOpts());
         $this->clearObjectParams();
 
         return $this->object;
+    }
+
+    private function getAnchorParams(): array
+    {
+        $params = $this->getParams();
+        if (array_key_exists('billing_cycle_anchor', $params)) {
+            $params['billing_cycle_anchor'] = $this->normalizeBillingCycleAnchor($params['billing_cycle_anchor']);
+        }
+
+        return $params;
     }
 
     /**

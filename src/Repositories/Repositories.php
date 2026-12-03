@@ -40,6 +40,26 @@ class Repositories
         return array_merge($this->params, $params);
     }
 
+    /**
+     * Preserve the pre-Endive public input while sending the current anchor format.
+     */
+    protected function normalizeBillingCycleAnchor(mixed $value, bool $allowTimestamp = false): mixed
+    {
+        if (in_array($value, ['now', 'unchanged'], true)) {
+            return ['type' => $value];
+        }
+
+        if ($allowTimestamp && $value instanceof \DateTimeInterface) {
+            return ['type' => 'timestamp', 'timestamp' => $value->getTimestamp()];
+        }
+
+        if ($allowTimestamp && (is_int($value) || (is_string($value) && ctype_digit($value)))) {
+            return ['type' => 'timestamp', 'timestamp' => (int) $value];
+        }
+
+        return $value;
+    }
+
     protected function getOpts(): array
     {
         $opts = [];

@@ -187,14 +187,28 @@ class Invoices extends Repositories
      */
     public function preview(): Invoice
     {
-        $this->object = $this->invoices->createPreview($this->getParams(), $this->getOpts());
+        $this->object = $this->invoices->createPreview($this->getPreviewParams(), $this->getOpts());
         $this->clearObjectParams();
 
         return $this->object;
     }
 
+    private function getPreviewParams(): array
+    {
+        $params = $this->getParams();
+        if (is_array($params['subscription_details'] ?? null)
+            && array_key_exists('billing_cycle_anchor', $params['subscription_details'])) {
+            $params['subscription_details']['billing_cycle_anchor'] = $this->normalizeBillingCycleAnchor(
+                $params['subscription_details']['billing_cycle_anchor'],
+                true
+            );
+        }
+
+        return $params;
+    }
+
     /**
-     * @deprecated Use preview() with Stripe PHP SDK 21.
+     * @deprecated Use preview() with the current Stripe PHP SDK.
      *
      * @throws ApiErrorException
      */
@@ -208,14 +222,14 @@ class Invoices extends Repositories
      */
     public function previewLines(): Collection
     {
-        $preview = $this->invoices->createPreview($this->getParams(), $this->getOpts());
+        $preview = $this->invoices->createPreview($this->getPreviewParams(), $this->getOpts());
         $this->clearObjectParams();
 
         return $preview->lines;
     }
 
     /**
-     * @deprecated Use previewLines() with Stripe PHP SDK 21.
+     * @deprecated Use previewLines() with the current Stripe PHP SDK.
      *
      * @throws ApiErrorException
      */

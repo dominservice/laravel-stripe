@@ -41,6 +41,8 @@ class CheckoutSession extends Repositories
         'payment_method_configuration',
         'payment_method_options',
         'payment_method_types',
+        'allowed_payment_method_types',
+        'excluded_payment_method_types',
         'phone_number_collection',
         'redirect_on_completion',
         'setup_intent_data',
@@ -82,7 +84,7 @@ class CheckoutSession extends Repositories
      */
     public function retrieve($sessionId): \Stripe\Checkout\Session
     {
-        $data = $this->session->retrieve($sessionId, $this->getOpts());
+        $data = $this->session->retrieve($sessionId, $this->getParams(), $this->getOpts());
         $this->clearObjectParams();
 
         return $data;
@@ -103,8 +105,8 @@ class CheckoutSession extends Repositories
             throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'line_items' parameter is required. Check the documentation: https://docs.stripe.com/api/checkout/sessions/create#create_checkout_session-line_items");
         }
 
-        if ($this->params['mode'] === 'setup' && !isset($this->params['currency']) && !isset($this->params['payment_method_types'])) {
-            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'currency' parameter is required in setup mode when payment_method_types is not set. Check the documentation: https://docs.stripe.com/api/checkout/sessions/create#create_checkout_session-currency");
+        if ($this->params['mode'] === 'setup' && !isset($this->params['currency']) && !isset($this->params['payment_method_types']) && !isset($this->params['allowed_payment_method_types'])) {
+            throw new \Dominservice\LaraStripe\Exception\NoParametersException("The 'currency' parameter is required in setup mode when allowed_payment_method_types is not set. Check the documentation: https://docs.stripe.com/api/checkout/sessions/create#create_checkout_session-currency");
         }
 
         if (isset($this->params['ui_mode']) && $this->params['ui_mode'] === 'embedded') {
@@ -116,10 +118,28 @@ class CheckoutSession extends Repositories
             }
         }
 
-        $this->object = $this->session->create($this->getParams(), $this->getOpts());
+        $this->object = $this->session->create($this->getCheckoutCreateParams(), $this->getOpts());
         $this->clearObjectParams();
 
         return $this->object;
+    }
+
+    private function getCheckoutCreateParams(): array
+    {
+        $params = $this->getParams();
+        if (!array_key_exists('payment_method_types', $params)) {
+            return $params;
+        }
+
+        if (array_key_exists('allowed_payment_method_types', $params)
+            && $params['allowed_payment_method_types'] !== $params['payment_method_types']) {
+            throw new ParameterBadValueException('Conflicting payment method selection parameters.');
+        }
+
+        $params['allowed_payment_method_types'] = $params['payment_method_types'];
+        unset($params['payment_method_types']);
+
+        return $params;
     }
 
     /**
